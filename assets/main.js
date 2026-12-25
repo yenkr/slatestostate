@@ -3,6 +3,197 @@
   var d = document, root = d.documentElement, $ = function (s, c) { return (c || d).querySelector(s); }, $$ = function (s, c) { return Array.prototype.slice.call((c || d).querySelectorAll(s)); };
   d.body.classList.remove('no-js');
   var y = $('#y, .year'); if (y) y.textContent = new Date().getFullYear();
+
+  /* Country and currency selector. USD remains the source currency for prices. */
+  var countries = [
+    { code: 'IN', name: 'India', currency: 'INR', locale: 'en-IN' },
+    { code: 'US', name: 'United States', currency: 'USD', locale: 'en-US' },
+    { code: 'GB', name: 'United Kingdom', currency: 'GBP', locale: 'en-GB' },
+    { code: 'CA', name: 'Canada', currency: 'CAD', locale: 'en-CA' },
+    { code: 'AU', name: 'Australia', currency: 'AUD', locale: 'en-AU' },
+    { code: 'AE', name: 'United Arab Emirates', currency: 'AED', locale: 'en-AE' },
+    { code: 'SG', name: 'Singapore', currency: 'SGD', locale: 'en-SG' },
+    { code: 'DE', name: 'Germany', currency: 'EUR', locale: 'de-DE' },
+    { code: 'FR', name: 'France', currency: 'EUR', locale: 'fr-FR' },
+    { code: 'NL', name: 'Netherlands', currency: 'EUR', locale: 'nl-NL' },
+    { code: 'NZ', name: 'New Zealand', currency: 'NZD', locale: 'en-NZ' },
+    { code: 'SA', name: 'Saudi Arabia', currency: 'SAR', locale: 'en-SA' },
+    { code: 'ZA', name: 'South Africa', currency: 'ZAR', locale: 'en-ZA' },
+    { code: 'OT', name: 'Other', currency: 'USD', locale: 'en-US' }
+  ];
+  var countryKey = 'site-country';
+  var rateKey = 'site-usd-rates';
+  var selectedCountry = null, rates = null, ratesDate = '', ratesFetchedAt = 0, ratesRequest = null;
+  try {
+    var savedCountry = localStorage.getItem(countryKey);
+    selectedCountry = countries.filter(function (c) { return c.code === savedCountry; })[0] || null;
+  } catch (e) {}
+  try {
+    var cachedRates = JSON.parse(localStorage.getItem(rateKey) || 'null');
+    if (cachedRates && cachedRates.rates && cachedRates.fetchedAt && Date.now() - cachedRates.fetchedAt < 86400000) {
+      rates = cachedRates.rates; ratesDate = cachedRates.date || ''; ratesFetchedAt = cachedRates.fetchedAt;
+    }
+  } catch (e) {}
+  function currentCurrency() {
+    var preferred = selectedCountry ? selectedCountry.currency : 'USD';
+    return rates && rates[preferred] ? preferred : 'USD';
+  }
+  function formatMoney(amount) {
+    var code = currentCurrency(), rate = code === 'USD' ? 1 : rates[code];
+    var locale = selectedCountry ? selectedCountry.locale : 'en-US';
+    return new Intl.NumberFormat(locale, { style: 'currency', currency: code, maximumFractionDigits: 0 }).format(amount * rate);
+  }
+  function applyCurrency() {
+    var code = currentCurrency();
+    $$('[data-money-usd]').forEach(function (el) {
+      el.textContent = (el.dataset.moneyPrefix || '') + formatMoney(+el.dataset.moneyUsd);
+    });
+    var button = $('#site-currency-button');
+    if (button) {
+      var country = selectedCountry || countries[countries.length - 1];
+      button.textContent = country.code + ' · ' + code;
+      button.title = 'Country: ' + country.name + '. Prices shown in ' + code + '. Click to change.';
+      button.setAttribute('aria-label', button.title);
+    }
+    var note = $('#rate-calc .calc-note');
+    if (note) {
+      if (selectedCountry && selectedCountry.currency !== code) {
+        note.textContent = 'Live conversion to ' + selectedCountry.currency + ' is unavailable; estimates are shown in USD. We confirm a fixed price within 24 hours.';
+      } else if (code !== 'USD') {
+        note.textContent = 'Estimate converted from USD to ' + code + ' using exchange rates dated ' + (ratesDate || 'today') + '. We confirm a fixed price within 24 hours.';
+      } else {
+        note.textContent = 'Estimate shown in USD. We confirm a fixed price within 24 hours.';
+      }
+    }
+    d.dispatchEvent(new Event('sitecurrencychange'));
+  }
+  function loadRates(force) {
+    if (!force && rates && Date.now() - ratesFetchedAt < 86400000) return Promise.resolve(rates);
+    if (!force && ratesRequest) return ratesRequest;
+    var controller = new AbortController();
+    var timeout = setTimeout(function () { controller.abort(); }, 10000);
+    ratesRequest = fetch('https://open.er-api.com/v6/latest/USD', { signal: controller.signal })
+      .then(function (response) {
+        if (!response.ok) throw new Error('Rate service returned ' + response.status);
+        return response.json();
+      })
+      .then(function (data) {
+        if (data.result !== 'success' || !data.rates || typeof data.rates.USD !== 'number') throw new Error('Rate service returned invalid data');
+        rates = data.rates; ratesDate = data.time_last_update_utc || ''; ratesFetchedAt = Date.now();
+        try { localStorage.setItem(rateKey, JSON.stringify({ rates: rates, date: ratesDate, fetchedAt: ratesFetchedAt })); } catch (e) {}
+        applyCurrency();
+        return rates;
+      })
+      .finally(function () { clearTimeout(timeout); ratesRequest = null; });
+    return ratesRequest;
+  }
+  var currencyDialog = d.createElement('dialog');
+  currencyDialog.className = 'currency-dialog';
+  currencyDialog.tabIndex = -1;
+  currencyDialog.setAttribute('aria-labelledby', 'currency-title');
+  currencyDialog.innerHTML = '<div class="currency-dialog-card">' +
+    '<span class="eyebrow">Local pricing</span>' +
+    '<h2 id="currency-title">Where are you visiting from?</h2>' +
+    '<p>Choose your country to see prices in its currency. You can change this later.</p>' +
+    '<label for="site-country-select">Country</label>' +
+    '<select id="site-country-select"><option value="">Select your country</option>' +
+    countries.map(function (c) { return '<option value="' + c.code + '">' + c.name + ' (' + c.currency + ')</option>'; }).join('') +
+    '</select><p class="currency-status" id="currency-status" role="status" aria-live="polite">Loading exchange rates…</p>' +
+    '<div class="currency-dialog-actions"><button class="btn btn-ghost btn-sm" id="currency-retry" type="button" hidden>Retry rates</button>' +
+    '<button class="btn btn-primary" id="currency-continue" type="button">Continue</button></div></div>';
+  d.body.appendChild(currencyDialog);
+  var countrySelect = $('#site-country-select', currencyDialog);
+  var currencyStatus = $('#currency-status', currencyDialog);
+  var retryRates = $('#currency-retry', currencyDialog);
+  var setCountry = function (code) {
+    selectedCountry = countries.filter(function (c) { return c.code === code; })[0] || null;
+    if (!selectedCountry) return;
+    try { localStorage.setItem(countryKey, selectedCountry.code); } catch (e) {}
+    countrySelect.value = selectedCountry.code;
+    var quoteCountry = $('#rate-calc select[name=country]');
+    if (quoteCountry && Array.prototype.some.call(quoteCountry.options, function (option) { return option.value === selectedCountry.code; })) {
+      quoteCountry.value = selectedCountry.code;
+    }
+    applyCurrency();
+  };
+  var quoteCountryField = $('#rate-calc select[name=country]');
+  if (quoteCountryField && !selectedCountry) quoteCountryField.value = '';
+  if (quoteCountryField) quoteCountryField.addEventListener('change', function () {
+    if (quoteCountryField.value && selectedCountry) setCountry(quoteCountryField.value);
+  });
+  var openCurrencyDialog = function () {
+    countrySelect.value = selectedCountry ? selectedCountry.code : '';
+    if (!currencyDialog.open) {
+      currencyDialog.showModal();
+      currencyDialog.focus({ preventScroll: true });
+    }
+  };
+  var currencyButton = d.createElement('button');
+  currencyButton.type = 'button';
+  currencyButton.id = 'site-currency-button';
+  currencyButton.className = 'icon-btn currency-btn';
+  currencyButton.onclick = openCurrencyDialog;
+  var navRight = $('.nav-r');
+  if (navRight) navRight.insertBefore(currencyButton, navRight.querySelector('.btn, .menu-btn'));
+  else {
+    var navWrap = $('.nav .wrap');
+    if (navWrap) navWrap.appendChild(currencyButton);
+  }
+  $('#currency-continue', currencyDialog).onclick = function () {
+    if (!countrySelect.value) {
+      currencyStatus.textContent = 'Select a country to continue.';
+      countrySelect.focus();
+      return;
+    }
+    setCountry(countrySelect.value);
+    currencyDialog.close();
+  };
+  retryRates.onclick = function () {
+    currencyStatus.textContent = 'Loading exchange rates…';
+    retryRates.hidden = true;
+    loadRates(true).then(function () {
+      currencyStatus.textContent = 'Exchange rates updated.';
+    }).catch(function () {
+      currencyStatus.textContent = 'Could not load exchange rates. Prices will remain in USD until rates are available.';
+      retryRates.hidden = false;
+      applyCurrency();
+    });
+  };
+  currencyDialog.addEventListener('cancel', function (event) {
+    if (!selectedCountry) event.preventDefault();
+  });
+  countrySelect.onchange = function () {
+    if (countrySelect.value) {
+      var chosen = countries.filter(function (c) { return c.code === countrySelect.value; })[0];
+      currencyStatus.textContent = chosen.currency === 'USD' || (rates && rates[chosen.currency]) ?
+        'Prices will be shown in ' + chosen.currency + '.' :
+        'Loading live ' + chosen.currency + ' rates…';
+    }
+  };
+  if (selectedCountry) {
+    setCountry(selectedCountry.code);
+  } else {
+    openCurrencyDialog();
+  }
+  loadRates(false).then(function () {
+    currencyStatus.textContent = 'Exchange rates updated.';
+    retryRates.hidden = true;
+  }).catch(function () {
+    currencyStatus.textContent = 'Could not load exchange rates. Prices remain in USD until rates are available.';
+    retryRates.hidden = false;
+    applyCurrency();
+  });
+
+  var whatsappLink = d.createElement('a');
+  whatsappLink.className = 'whatsapp-link';
+  whatsappLink.href = 'https://wa.me/message/NLJIY2NGQ7RQP1';
+  whatsappLink.target = '_blank';
+  whatsappLink.rel = 'noopener noreferrer';
+  whatsappLink.setAttribute('aria-label', 'Chat with us on WhatsApp');
+  whatsappLink.title = 'Chat with us on WhatsApp';
+  whatsappLink.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3a12.7 12.7 0 0 0-10.9 19.2L3.5 29l7-1.8A12.9 12.9 0 1 0 16 3Zm0 23.3a10.4 10.4 0 0 1-5.3-1.5l-.4-.2-4.1 1.1 1.1-4-.3-.4A10.4 10.4 0 1 1 16 26.3Zm5.7-7.8c-.3-.2-1.8-.9-2.1-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.4 8.4 0 0 1-2.5-1.5 9.4 9.4 0 0 1-1.7-2.1c-.2-.3 0-.5.1-.7l.5-.5.3-.5c.1-.2 0-.4 0-.6l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.8.4 3.4 3.4 0 0 0-1.1 2.5 5.8 5.8 0 0 0 1.2 3.1 13.2 13.2 0 0 0 5.1 4.5 17.4 17.4 0 0 0 1.7.6 4.1 4.1 0 0 0 1.9.1 3.1 3.1 0 0 0 2-1.4 2.4 2.4 0 0 0 .2-1.4c-.1-.1-.3-.2-.6-.3Z"/></svg>';
+  d.body.appendChild(whatsappLink);
+
   var topBtn = $('#top-btn');
   if (topBtn) {
     topBtn.onclick = function () { window.scrollTo({ top: 0, behavior: 'smooth' }); };
@@ -55,7 +246,7 @@
     $$('input,select,textarea', cf).forEach(function (el) { if (el.name) data[el.name] = el.value; });
     function show(msg, ok) { st.textContent = msg; st.className = 'form-status ' + (ok ? 'ok' : 'err'); }
     if (!url) {
-      location.href = 'mailto:slatestostates@gmail.com?subject=' + encodeURIComponent('Enquiry: ' + data.type + ' from ' + data.name) +
+      location.href = 'mailto:support@slatestostate.com?subject=' + encodeURIComponent('Enquiry: ' + data.type + ' from ' + data.name) +
         '&body=' + encodeURIComponent(data.message + '\n\n' + data.name + ' (' + data.email + ')');
       return;
     }
@@ -63,7 +254,7 @@
     fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.ok) throw new Error(j.error || 'Send failed'); }); })
       .then(function () { cf.reset(); show("Thanks! Your message is on its way. We'll reply within one business day.", true); })
-      .catch(function (e) { show((e.message && e.message !== 'Failed to fetch' ? e.message : 'Could not send.') + ' Please email slatestostates@gmail.com instead.', false); })
+      .catch(function (e) { show((e.message && e.message !== 'Failed to fetch' ? e.message : 'Could not send.') + ' Please email support@slatestostate.com instead.', false); })
       .then(function () { btn.disabled = false; btn.textContent = 'Send message'; });
   });
 
@@ -71,7 +262,7 @@
   var rc = $('#rate-calc');
   if (rc) {
     var pages = $('#calc-pages', rc), lines = $('.calc-lines', rc), totalEl = $('#calc-total', rc), refBox = $('.calc-ref', rc), cst = $('.form-status', rc), capEl = $('.calc-cap', rc);
-    var money = function (n) { return '$' + Math.round(n).toLocaleString('en-US'); };
+    var money = function (n) { return formatMoney(n); };
     var esc = function (t) { var x = d.createElement('span'); x.textContent = t; return x.innerHTML; };
     var clampPages = function (v) { return Math.max(0, Math.min(50, parseInt(v, 10) || 0)); };
     var chk = $('.calc-check', rc), chkSt = $('.calc-check-status', rc), last = null;
@@ -81,6 +272,12 @@
     var setPlatform = function () {
       var p = plat(), k = p.value, unit = p.dataset.unit;
       $$('[data-for]', rc).forEach(function (g) { g.hidden = g.dataset.for !== k; });
+      $$('input[name=platform]', rc).forEach(function (input) {
+        $('em', input.parentNode).textContent = money(+input.dataset.min) + ' – ' + money(+input.dataset.max) + (input.dataset.plus === '1' ? '+' : '');
+      });
+      $$('input[name^=base-]', rc).forEach(function (input) {
+        $('em', input.parentNode).textContent = money(+input.dataset.price);
+      });
       $('.calc-unit-title', rc).textContent = 'Extra ' + unit + 's';
       $('.calc-unit-note', rc).textContent = money(+pages.dataset[k]) + ' per extra ' + unit;
       $$('input[name=feat]', rc).forEach(function (f) {
@@ -161,7 +358,7 @@
       $('#calc-ref', rc).textContent = ref;
       var body = 'Hi Slates to States,\n\nMy reference number is ' + ref + '.\nPlease let me know what\'s new on offer.\n\nPlatform: ' + q.p.dataset.name + '\nMy selection:\n' +
         q.rows.map(function (r) { return '- ' + r[0] + ': ' + money(r[1]); }).join('\n') + '\nEstimated total: ' + q.shown + '\n\n' + name;
-      var mailto = 'mailto:slatestostates@gmail.com?subject=' + encodeURIComponent('Quote reference ' + ref) + '&body=' + encodeURIComponent(body);
+      var mailto = 'mailto:support@slatestostate.com?subject=' + encodeURIComponent('Quote reference ' + ref) + '&body=' + encodeURIComponent(body);
       $('#calc-mail', rc).href = mailto;
       last = { ref: ref, name: name, body: body, mailto: mailto, quote: {
         ref: ref, platform: q.p.dataset.name, country: rc.country.options[rc.country.selectedIndex].text,
@@ -191,6 +388,7 @@
       var b = this, t = $('#calc-ref', rc).textContent;
       if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1500); }, function () {});
     };
+    d.addEventListener('sitecurrencychange', function () { setPlatform(); render(); });
     setPlatform();
     render();
   }
@@ -203,7 +401,7 @@
   }
   $$('[data-count]').forEach(function (el) {
     var end = +el.dataset.count, pre = el.dataset.prefix || '', done = false;
-    function fmt(n) { return pre + Math.round(n).toLocaleString('en-US'); }
+    function fmt(n) { return el.hasAttribute('data-currency-count') ? (el.dataset.moneyPrefix || '') + formatMoney(n) : pre + Math.round(n).toLocaleString('en-US'); }
     if (still) return;
     whenVisible(el, function (v) {
       if (!v || done) return; done = true;
