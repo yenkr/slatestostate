@@ -35,7 +35,11 @@
   ]
 }
 </script>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237828c8'/%3E%3Cstop offset='1' stop-color='%23006fee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Cpath d='M21.5 10.5C20.5 9 18.5 8 16 8c-3.3 0-5.5 1.7-5.5 4.1 0 5.3 11 2.6 11 7.8 0 2.4-2.2 4.1-5.5 4.1-2.5 0-4.6-1-5.6-2.6' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <script>
 /* Set theme before paint to avoid a flash */
 (function(){try{var t=localStorage.getItem('theme');if(!t)t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}})();
@@ -385,31 +389,50 @@
       <h2 style="margin-top:16px">Problems businesses face. <span class="grad">How we fix them.</span></h2>
       <p class="lead">These are the issues we see most often on Shopify stores and React sites, and what we do about each one.</p>
     </div>
-    <div class="grid g2">
-      <article class="card prob rv">
+    <div class="center">
+      <div class="tabs" role="tablist" aria-label="Problem categories">
+        <button class="tab" role="tab" aria-selected="true" aria-controls="prob-speed" id="t-prob-speed">Speed &amp; SEO</button>
+        <button class="tab" role="tab" aria-selected="false" aria-controls="prob-ux" id="t-prob-ux">UX &amp; Conversions</button>
+        <button class="tab" role="tab" aria-selected="false" aria-controls="prob-scale" id="t-prob-scale">Maintenance</button>
+      </div>
+    </div>
+
+    <div class="prob-panels">
+    <!-- Speed & SEO -->
+    <div class="panel grid g2 prob-panel" role="tabpanel" id="prob-speed" aria-labelledby="t-prob-speed">
+      <article class="card prob">
         <div class="p1"><div class="lbl r">✕ Problem</div><h3>"My store takes forever to load."</h3><p class="muted" style="margin-top:8px">Heavy themes, oversized images and a dozen apps add seconds to every page, and many mobile visitors leave before it finishes.</p></div>
         <div class="p2"><div class="lbl ok">✓ Our fix</div><h3>Speed-first rebuild</h3><p class="muted" style="margin-top:8px">We compress images to modern formats, lazy-load below the fold, remove unused apps and inline critical styles.</p><span class="result">Goal: under 1 second</span></div>
       </article>
-      <article class="card prob rv">
-        <div class="p1"><div class="lbl r">✕ Problem</div><h3>"People add to cart but never buy."</h3><p class="muted" style="margin-top:8px">Hidden shipping costs, forced sign-ups and clunky cart pages make buyers give up at the last step.</p></div>
-        <div class="p2"><div class="lbl ok">✓ Our fix</div><h3>Friction-free checkout</h3><p class="muted" style="margin-top:8px">Slide-out cart, shipping shown up front, guest checkout, UPI and wallet payments, and a free-shipping progress bar.</p><span class="result">Fewer abandoned carts</span></div>
-      </article>
-      <article class="card prob rv">
-        <div class="p1"><div class="lbl r">✕ Problem</div><h3>"It looks broken on phones."</h3><p class="muted" style="margin-top:8px">Most shoppers browse on mobile, but many sites are designed on desktop and squeezed down afterwards.</p></div>
-        <div class="p2"><div class="lbl ok">✓ Our fix</div><h3>Mobile-first design</h3><p class="muted" style="margin-top:8px">We design for the phone first: thumb-friendly buttons, readable text and layouts tested on real devices.</p><span class="result">Works on every screen</span></div>
-      </article>
-      <article class="card prob rv">
+      <article class="card prob">
         <div class="p1"><div class="lbl r">✕ Problem</div><h3>"Nobody finds us on Google."</h3><p class="muted" style="margin-top:8px">Slow pages, missing titles and content that only renders in the browser keep sites off the first page of results.</p></div>
         <div class="p2"><div class="lbl ok">✓ Our fix</div><h3>SEO built in</h3><p class="muted" style="margin-top:8px">Server-rendered pages, clean URLs, structured data for products and reviews, sitemaps and Core Web Vitals tuning.</p><span class="result">Search-ready from day one</span></div>
       </article>
-      <article class="card prob rv">
+    </div>
+
+    <!-- UX & Conversions -->
+    <div class="panel grid g2 prob-panel" role="tabpanel" id="prob-ux" aria-labelledby="t-prob-ux" hidden>
+      <article class="card prob">
+        <div class="p1"><div class="lbl r">✕ Problem</div><h3>"People add to cart but never buy."</h3><p class="muted" style="margin-top:8px">Hidden shipping costs, forced sign-ups and clunky cart pages make buyers give up at the last step.</p></div>
+        <div class="p2"><div class="lbl ok">✓ Our fix</div><h3>Friction-free checkout</h3><p class="muted" style="margin-top:8px">Slide-out cart, shipping shown up front, guest checkout, UPI and wallet payments, and a free-shipping progress bar.</p><span class="result">Fewer abandoned carts</span></div>
+      </article>
+      <article class="card prob">
+        <div class="p1"><div class="lbl r">✕ Problem</div><h3>"It looks broken on phones."</h3><p class="muted" style="margin-top:8px">Most shoppers browse on mobile, but many sites are designed on desktop and squeezed down afterwards.</p></div>
+        <div class="p2"><div class="lbl ok">✓ Our fix</div><h3>Mobile-first design</h3><p class="muted" style="margin-top:8px">We design for the phone first: thumb-friendly buttons, readable text and layouts tested on real devices.</p><span class="result">Works on every screen</span></div>
+      </article>
+    </div>
+
+    <!-- Maintenance -->
+    <div class="panel grid g2 prob-panel" role="tabpanel" id="prob-scale" aria-labelledby="t-prob-scale" hidden>
+      <article class="card prob">
         <div class="p1"><div class="lbl r">✕ Problem</div><h3>"I need a developer for every small change."</h3><p class="muted" style="margin-top:8px">Changing a banner, price or photo shouldn't mean waiting days for a developer and paying for it.</p></div>
         <div class="p2"><div class="lbl ok">✓ Our fix</div><h3>Edit it yourself</h3><p class="muted" style="margin-top:8px">Drag-and-drop Shopify sections or a simple CMS for React sites, plus a short video walkthrough so your team is confident.</p><span class="result">Updates in minutes</span></div>
       </article>
-      <article class="card prob rv">
+      <article class="card prob">
         <div class="p1"><div class="lbl r">✕ Problem</div><h3>"Our React app has become a mess."</h3><p class="muted" style="margin-top:8px">Every page has slightly different buttons and forms, so new features take longer and bugs keep coming back.</p></div>
         <div class="p2"><div class="lbl ok">✓ Our fix</div><h3>One design system</h3><p class="muted" style="margin-top:8px">A shared, documented component library with consistent colours, spacing and behaviour across your whole product.</p><span class="result">Faster future features</span></div>
       </article>
+    </div>
     </div>
   </div>
 </section>
@@ -541,8 +564,8 @@
     <div class="faq">
       <details><summary>Should I choose Shopify or a React / Next.js website?</summary><p>If your main goal is selling products online, Shopify is usually the best choice because payments, inventory and shipping are built in. If you're a service business, startup or SaaS, a Next.js site gives you more flexibility. For very large stores we can combine both in a "headless" setup.</p></details>
       <details><summary>Can you speed up my existing Shopify store?</summary><p>Yes. We start with a free audit that shows what's slowing your store down, such as heavy apps, images or theme code, then fix it without changing how you manage your store.</p></details>
-      <details><summary>Will I be able to edit the website myself?</summary><p>Absolutely. Shopify stores use drag-and-drop sections, and React/Next.js sites can connect to a simple content editor. Every project includes a training walkthrough.</p></details>
-      <details><summary>How long does a project take?</summary><p>A landing page typically takes 1–2 weeks, a full Shopify store 3–5 weeks, and custom web apps depend on scope. You'll get a clear timeline before we start.</p></details>
+      <details><summary>Will I be able to edit the website myself?</summary><p>Absolutely. Shopify stores use drag-and-drop sections and React/Next.js sites can connect to a simple content editor. Every project includes a training walkthrough.</p></details>
+      <details><summary>How long does a project take?</summary><p>A landing page typically takes 1–2 weeks, a full Shopify store 3–5 weeks and custom web apps depend on scope. You'll get a clear timeline before we start.</p></details>
       <details><summary>Do you provide hosting and support after launch?</summary><p>Shopify includes hosting. For React/Next.js sites we deploy to fast global hosting such as Vercel or Netlify. All projects include 30 days of free support, with optional monthly plans after that.</p></details>
     </div>
   </div>
