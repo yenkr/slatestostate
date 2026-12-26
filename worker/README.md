@@ -19,13 +19,13 @@ key stays inside Cloudflare, never in the website code.
    npx wrangler deploy
    ```
 
-   The deploy prints a URL like `https://zemgeez-contact.<you>.workers.dev`.
+   The Worker URL is `https://slates.slatestostates.workers.dev/`.
 4. **Connect the form:** in `index.html`, set the form's `data-endpoint`
    to that URL, then commit and push.
 
 ## Git-based Worker deployment
 
-In Cloudflare, open the `zemgeez-contact` Worker and configure
+In Cloudflare, open the `slates` Worker and configure
 **Settings → Build** to use:
 
 - Repository: `yenkr/slatestostate`
@@ -47,6 +47,6 @@ Logs: `npx wrangler tail` while submitting the form.
 
 ## Later: own domain
 
-After verifying a domain in Resend, change `FROM_EMAIL` in `wrangler.toml`
-(e.g. `Slates to States <hello@yourdomain.com>`), add the domain to `ALLOWED_ORIGINS`
-if the site moves there, and run `npx wrangler deploy` again.
+`FROM_EMAIL` in `wrangler.toml` must use an address on a domain verified in
+Resend. If the sender or website domain changes, update `FROM_EMAIL` or
+`ALLOWED_ORIGINS` and deploy the Worker again.

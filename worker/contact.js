@@ -5,7 +5,7 @@
  * Secrets / vars (see worker/README.md):
  *   RESEND_API_KEY   secret   from resend.com/api-keys
  *   TO_EMAIL         var      inbox that receives enquiries
- *   FROM_EMAIL       var      "Slates to States Contact <onboarding@resend.dev>" until you verify a domain
+ *   FROM_EMAIL       var      sender address from your verified Resend domain
  *   ALLOWED_ORIGINS  var      comma-separated sites allowed to post to this worker
  */
 

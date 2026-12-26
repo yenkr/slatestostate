@@ -1,16 +1,10 @@
-name = "zemgeez-contact"
+name = "slates"
 main = "contact.js"
 compatibility_date = "2026-11-01"
 workers_dev = true
 preview_urls = false
 
 [vars]
+FROM_EMAIL = "Slates to States <support@slatestostate.com>"
 TO_EMAIL = "support@slatestostate.com"
-# Resend's test sender works without a domain, but only delivers to the email
-# your Resend account was created with. Switch to e.g. "Slates to States <hello@yourdomain.com>"
-# after verifying a domain in Resend.
-FROM_EMAIL = "Slates to States Contact <onboarding@resend.dev>"
 ALLOWED_ORIGINS = "https://www.slatestostate.com,https://slatestostate.com,https://abhinavlog.github.io"
-
-# The API key is a secret, not a var. Set it with:
-#   npx wrangler secret put RESEND_API_KEY
