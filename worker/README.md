@@ -23,6 +23,21 @@ key stays inside Cloudflare, never in the website code.
 4. **Connect the form:** in `index.html`, set the form's `data-endpoint`
    to that URL, then commit and push.
 
+## Git-based Worker deployment
+
+In Cloudflare, open the `zemgeez-contact` Worker and configure
+**Settings → Build** to use:
+
+- Repository: `yenkr/slatestostate`
+- Branch: `main`
+- Root directory: `worker`
+- Build command: leave blank
+- Deploy command: `npx wrangler deploy`
+
+The Worker settings are stored in Cloudflare; they are not selected by
+`wrangler.toml`. Keep `RESEND_API_KEY` in the Worker's runtime secrets, not in
+Git. Each push to `main` will deploy the Worker from `worker/wrangler.toml`.
+
 ## Test
 
 Open the site, send the form, and check the Gmail inbox (and the spam folder the
