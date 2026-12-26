@@ -211,9 +211,82 @@
     $$('ul a', nav).forEach(function (a) { a.onclick = function () { nav.classList.remove('open'); mb.setAttribute('aria-expanded', 'false'); }; });
   }
 
-  /* Tabs (component library) */
-  var tabs = $$('[role=tab]');
-  tabs.forEach(function (t) { t.onclick = function () { tabs.forEach(function (x) { x.setAttribute('aria-selected', x === t); d.getElementById(x.getAttribute('aria-controls')).hidden = x !== t; }); }; });
+  /* Tabs (scoped per tablist so multiple tab groups don't interfere) */
+  $$('[role=tablist]').forEach(function (list) {
+    var tabs = $$('[role=tab]', list);
+    tabs.forEach(function (t) {
+      t.onclick = function () {
+        tabs.forEach(function (x) {
+          x.setAttribute('aria-selected', x === t);
+          var panel = d.getElementById(x.getAttribute('aria-controls'));
+          if (panel) panel.hidden = x !== t;
+        });
+      };
+    });
+  });
+
+  /* Problems section mobile continuous slider: sync tabs <-> horizontal scroll */
+  var probSec = $('#problems');
+  if (probSec) {
+    var probList = $('[role=tablist]', probSec);
+    var probTabs = $$('[role=tab]', probList);
+    var probTrack = $('.prob-panels', probSec);
+    var probCards = $$('.prob', probTrack);
+    var probMq = window.matchMedia && matchMedia('(max-width: 760px)');
+    var probLock = 0;
+
+    function centerTabPill(tab) {
+      if (!probList || !tab) return;
+      var target = tab.offsetLeft - (probList.clientWidth - tab.offsetWidth) / 2;
+      probList.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
+    }
+
+    function setProbTab(tab) {
+      if (!tab) return;
+      probTabs.forEach(function (x) {
+        x.setAttribute('aria-selected', x === tab);
+        var panel = d.getElementById(x.getAttribute('aria-controls'));
+        if (panel) panel.hidden = x !== tab;
+      });
+      centerTabPill(tab);
+    }
+
+    probTabs.forEach(function (t) {
+      t.addEventListener('click', function () {
+        if (!probMq || !probMq.matches || !probTrack) return;
+        var panel = d.getElementById(t.getAttribute('aria-controls'));
+        var firstCard = panel && $('.prob', panel);
+        if (!firstCard) return;
+        probLock = Date.now() + 500;
+        var left = firstCard.offsetLeft - (probTrack.clientWidth - firstCard.offsetWidth) / 2;
+        probTrack.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+        centerTabPill(t);
+      });
+    });
+
+    if (probTrack && probCards.length) {
+      var probScrollTimer;
+      probTrack.addEventListener('scroll', function () {
+        if (!probMq || !probMq.matches || Date.now() < probLock) return;
+        clearTimeout(probScrollTimer);
+        probScrollTimer = setTimeout(function () {
+          var center = probTrack.scrollLeft + probTrack.clientWidth / 2;
+          var best = probCards[0], bestDist = 1e9;
+          probCards.forEach(function (card) {
+            var mid = card.offsetLeft + card.offsetWidth / 2;
+            var dist = Math.abs(mid - center);
+            if (dist < bestDist) { bestDist = dist; best = card; }
+          });
+          var parentPanel = best.closest('.prob-panel');
+          if (!parentPanel) return;
+          var matchTab = probTabs.filter(function (x) { return x.getAttribute('aria-controls') === parentPanel.id; })[0];
+          if (matchTab && matchTab.getAttribute('aria-selected') !== 'true') {
+            setProbTab(matchTab);
+          }
+        }, 60);
+      }, { passive: true });
+    }
+  }
 
   /* Work filters */
   var fbtns = $$('[data-filter]');

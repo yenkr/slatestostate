@@ -664,3 +664,44 @@ footer{padding:50px 0 40px;border-top:1px solid var(--border);margin-top:96px}
 .calc-note{font-size:12px;opacity:.75}
 @media (max-width:980px){.calc{grid-template-columns:1fr}.calc-sum{position:relative;top:auto}}
 @media (max-width:560px){.calc-types,.calc-plat,.calc-feats,.calc-two{grid-template-columns:1fr}}
+
+/* ---------- Problems tabs & mobile slider ---------- */
+@media (max-width:760px){
+  #problems .tabs{
+    position:relative;
+    display:flex;
+    flex-wrap:nowrap;
+    justify-content:flex-start;
+    overflow-x:auto;
+    max-width:100%;
+    scrollbar-width:none;
+    -webkit-overflow-scrolling:touch;
+    scroll-snap-type:x proximity;
+  }
+  #problems .tabs::-webkit-scrollbar{display:none}
+  #problems .tab{
+    flex:0 0 auto;
+    white-space:nowrap;
+    scroll-snap-align:center;
+  }
+  #problems .prob-panels{
+    position:relative;
+    display:flex;
+    overflow-x:auto;
+    scroll-snap-type:x mandatory;
+    scroll-behavior:smooth;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+    gap:14px;
+    padding:4px 22px 10px;
+    margin:0 -22px;
+  }
+  #problems .prob-panels::-webkit-scrollbar{display:none}
+  #problems .prob-panel{
+    display:contents!important;
+  }
+  #problems .prob-panel .prob{
+    flex:0 0 88%;
+    scroll-snap-align:center;
+  }
+}
