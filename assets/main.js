@@ -443,19 +443,19 @@
       calcBtn.disabled = true; calcBtn.textContent = 'Calculated ✓';
       cst.className = 'form-status ok'; cst.textContent = 'Your estimate is ready and locked. Changing any option starts a new quote.';
     });
-    /* Check: send the quote to us through the same worker as the contact form; fall back to a mail draft */
+    /* Check: send the quote to us through the same worker as the contact form. */
     chk.onclick = function () {
       if (!last) return;
       var email = rc.cemail.value.trim(), cf = $('#contact-form'), url = cf && cf.dataset.endpoint;
       var say = function (msg, ok) { chkSt.textContent = msg; chkSt.style.color = ok ? '' : '#ffd5d5'; };
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { say('Add your email above so we can reply with offers.', false); rc.cemail.focus(); return; }
-      if (!url) { location.href = last.mailto; return; }
+      if (!url) { say('Automatic sending is not configured. Please email support@slatestostate.com.', false); return; }
       chk.disabled = true; chk.textContent = 'Sending…'; say('', true);
       fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
         name: last.name, email: email, type: 'Quote ' + last.ref, message: last.body, quote: last.quote, page: location.href, company_website: '' }) })
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.ok) throw new Error(j.error || 'Send failed'); }); })
         .then(function () { chk.textContent = 'Sent ✓'; say("Sent! We'll email you what's new on offer within one business day.", true); })
-        .catch(function () { chk.disabled = false; chk.textContent = 'Check'; say('Could not send, so we opened an email draft instead.', false); location.href = last.mailto; });
+        .catch(function () { chk.disabled = false; chk.textContent = 'Check'; say('Could not send automatically. Please try again later or email support@slatestostate.com.', false); });
     };
     $('.calc-copy', rc).onclick = function () {
       var b = this, t = $('#calc-ref', rc).textContent;
