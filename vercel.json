@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    { "source": "/manga-drift", "destination": "/manga-drift/", "permanent": false }
+  ],
+  "rewrites": [
+    { "source": "/manga-drift/(.*)", "destination": "https://yenkr.github.io/manga-drift-ink/$1" }
+  ]
+}
