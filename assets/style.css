@@ -705,3 +705,21 @@ footer{padding:50px 0 40px;border-top:1px solid var(--border);margin-top:96px}
     scroll-snap-align:center;
   }
 }
+
+/* ---------- Manga Drift demo ---------- */
+.wm-ink{font-family:Impact,"Arial Black",sans-serif;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+[data-md] .mock,.work:hover [data-md] .mock{transform:none!important}
+.md-art{position:relative;overflow:hidden;background:#0b0b0b;border-bottom:4px solid var(--ink);transition:border-color .4s}
+.md-art img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.md-art:after{content:"";position:absolute;inset:0;background:linear-gradient(200deg,transparent 45%,var(--ink));mix-blend-mode:multiply;opacity:.75}
+.md-info{padding:16px 18px 10px}
+.md-kicker{font-size:12px;font-weight:700;color:var(--muted)}
+.md-info h4{font:800 28px/1.1 Impact,"Arial Black",sans-serif;letter-spacing:.03em;text-transform:uppercase;margin:4px 0 6px}
+.md-info p{font-size:13.5px;color:var(--muted);min-height:3.2em}
+.md-modes{display:flex;gap:6px;flex-wrap:wrap;padding:0 18px 18px}
+.md-modes button{font:600 13px var(--font);padding:5px 11px;border-radius:999px;border:1px solid var(--border);background:var(--card2);color:var(--muted);cursor:pointer;transition:all .2s}
+.md-modes button[aria-pressed=true]{background:var(--text);border-color:var(--text);color:var(--bg)}
+@media (min-width:761px){
+  .lw-wide:not([hidden]){grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr}
+  .lw-wide .meta{border-top:0;border-left:1px solid var(--border);align-self:stretch;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+}

@@ -466,7 +466,7 @@
     render();
   }
 
-  /* Live client work: count-up stat, ClassScribe language demo, Madhumohni oil picker */
+  /* Live client work: count-up stat, ClassScribe language demo, Madhumohni oil picker, Manga Drift modes */
   var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function whenVisible(el, cb) {
     if (!('IntersectionObserver' in window)) { cb(true); return; }
@@ -520,6 +520,20 @@
     }
     btns.forEach(function (b, k) { b.onclick = function () { auto = false; show(k); }; });
     whenVisible(mm, function (v) { visible = v; clearInterval(timer); if (v && auto) timer = setInterval(function () { if (auto && visible) show((i + 1) % btns.length); }, 3200); });
+  });
+
+  $$('[data-md]').forEach(function (md) {
+    var btns = $$('.md-modes button', md), i = 0, auto = !still, timer;
+    function show(n) {
+      var b = btns[n]; i = n;
+      btns.forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+      md.style.setProperty('--ink', b.dataset.color);
+      $('.md-kicker', md).textContent = b.dataset.kicker;
+      $('.md-info h4', md).textContent = b.textContent;
+      $('.md-info p', md).textContent = b.dataset.desc;
+    }
+    btns.forEach(function (b, k) { b.onclick = function () { auto = false; show(k); }; });
+    whenVisible(md, function (v) { clearInterval(timer); if (v && auto) timer = setInterval(function () { if (auto) show((i + 1) % btns.length); }, 3200); });
   });
 
   /* Video carousel: only the active slide "plays"; autoplay pauses off-screen, on hover and on touch */
